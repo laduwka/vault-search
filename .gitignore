@@ -31,6 +31,7 @@ go.work.sum
 .idea/
 .vscode/
 vault-search
+dist/
 CLAUDE.md
 AGENTS.md
 .DS_Store
