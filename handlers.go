@@ -19,7 +19,7 @@ func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 		logger.Errorf("Failed to encode JSON response: %v", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		fmt.Fprintf(w, `{"error":"internal server error"}`)
+		_, _ = fmt.Fprintf(w, `{"error":"internal server error"}`)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")

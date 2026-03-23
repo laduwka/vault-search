@@ -204,10 +204,8 @@ func listAllSecrets(ctx context.Context, currentPath string, pathsCh chan<- stri
 	sem := make(chan struct{}, cfg.MaxGoroutines)
 
 	for _, key := range keys {
-		select {
-		case <-ctx.Done():
-			break
-		default:
+		if ctx.Err() != nil {
+			return
 		}
 
 		keyStr, ok := key.(string)
