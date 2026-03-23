@@ -1,13 +1,14 @@
-.PHONY: build run test clean fmt vet lint tidy all docker-build docker-run docker-clean docker-push docker-ghcr-build docker-ghcr-push help
+.PHONY: build run test clean fmt vet lint tidy all release-local docker-build docker-run docker-clean docker-push docker-ghcr-build docker-ghcr-push help
 
 BINARY_NAME=vault-search
+VERSION?=$(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 IMAGE_NAME=vault-search
 IMAGE_TAG?=latest
 GHCR_REGISTRY?=ghcr.io
 GHCR_REPO?=$(GHCR_REGISTRY)/$(USER)/$(IMAGE_NAME)
 
 build:
-	go build -o $(BINARY_NAME) .
+	go build -ldflags "-s -w -X main.version=$(VERSION)" -o $(BINARY_NAME) .
 
 run:
 	go run .
@@ -20,6 +21,10 @@ test-coverage:
 
 clean:
 	rm -f $(BINARY_NAME)
+	rm -rf dist/
+
+release-local:
+	goreleaser release --snapshot --clean
 
 fmt:
 	go fmt ./...
@@ -64,7 +69,8 @@ help:
 	@echo "Build & Run:"
 	@echo "  make build           - Build the binary"
 	@echo "  make run             - Run the application"
-	@echo "  make clean           - Remove built binary"
+	@echo "  make clean           - Remove built binary and dist/"
+	@echo "  make release-local   - Local snapshot release via goreleaser"
 	@echo ""
 	@echo "Testing:"
 	@echo "  make test            - Run tests with verbose output"
